@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nexus</title>
+  <title>NivaNexus Chat</title>
   <style>
     :root {
       --bg: #050608;
-      --glass: rgba(16, 19, 27, 0.62);
-      --glass-strong: rgba(23, 27, 38, 0.84);
-      --glass-border: rgba(255, 255, 255, 0.12);
-      --text: #f3f5f9;
-      --muted: #939bae;
+      --glass: rgba(16, 19, 27, 0.64);
+      --glass-strong: rgba(23, 27, 38, 0.86);
+      --glass-border: rgba(255, 255, 255, 0.13);
+      --text: #f5f7fb;
+      --muted: #9aa3b5;
       --accent: #e5e7eb;
       --accent-ink: #090b10;
       --ok: #34d399;
@@ -20,9 +20,9 @@
     }
     body.theme-oled {
       --bg: #000000;
-      --glass: rgba(10, 10, 12, 0.72);
-      --glass-strong: rgba(16, 16, 20, 0.92);
-      --glass-border: rgba(255, 255, 255, 0.1);
+      --glass: rgba(10, 10, 12, 0.74);
+      --glass-strong: rgba(16, 16, 20, 0.94);
+      --glass-border: rgba(255, 255, 255, 0.11);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -36,57 +36,101 @@
       position: relative;
     }
 
+    /* Hareketli Liquid Glass arka plan */
     .ambient {
       position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
     }
     .orb {
-      position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.22;
-      animation: drift 18s ease-in-out infinite alternate;
+      position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.3;
+      animation: drift 14s ease-in-out infinite alternate;
     }
-    .orb.a { width: 420px; height: 420px; background: #3b4254; top: -140px; left: -100px; }
-    .orb.b { width: 360px; height: 360px; background: #1f2937; bottom: -140px; right: -80px; animation-delay: -7s; }
+    .orb.a { width: 440px; height: 440px; background: #4f46e5; top: -150px; left: -110px; }
+    .orb.b { width: 390px; height: 390px; background: #0ea5e9; bottom: -150px; right: -90px; animation-delay: -5s; }
+    .orb.c { width: 300px; height: 300px; background: #10b981; top: 42%; left: 38%; opacity: 0.16; animation-duration: 19s; animation-delay: -9s; }
     @keyframes drift {
-      from { transform: translate(0, 0) scale(1); }
-      to { transform: translate(32px, -24px) scale(1.08); }
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(36px, -26px) scale(1.1); }
+      100% { transform: translate(-24px, 28px) scale(0.96); }
     }
 
     .hidden { display: none !important; }
 
     .glass {
       background: var(--glass);
-      backdrop-filter: blur(28px) saturate(150%);
-      -webkit-backdrop-filter: blur(28px) saturate(150%);
+      backdrop-filter: blur(28px) saturate(160%);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
       border: 1px solid var(--glass-border);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 20px 50px rgba(0,0,0,0.55);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 20px 50px rgba(0,0,0,0.58);
+    }
+
+    /* Üst sabit uygulama başlığı */
+    .app-header {
+      position: relative; z-index: 2;
+      height: 58px; padding: 0 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.2px;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--ok);
+      box-shadow: 0 0 12px var(--ok);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+    .header-pill {
+      font-size: 11px; color: var(--muted); padding: 5px 10px; border-radius: 999px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border);
+    }
+
+    .page-stage {
+      position: relative; z-index: 1;
+      height: calc(100dvh - 58px);
+      display: flex; flex-direction: column;
+      animation: viewIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.99); }
+      to { opacity: 1; transform: none; }
     }
 
     .welcome-wrap {
-      position: relative; z-index: 1; height: 100%;
-      display: flex; align-items: center; justify-content: center; padding: 20px;
+      height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px;
     }
-    .welcome-card {
-      width: 100%; max-width: 400px; border-radius: 28px; padding: 32px 26px;
-      text-align: center;
+    .welcome-card, .auth-card {
+      width: 100%; max-width: 410px; border-radius: 28px; padding: 30px 24px;
+      animation: cardPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .welcome-card { text-align: center; }
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.97); }
+      to { opacity: 1; transform: none; }
     }
     .logo-mark {
-      width: 58px; height: 58px; margin: 0 auto 14px; border-radius: 20px;
+      width: 62px; height: 62px; margin: 0 auto 14px; border-radius: 22px;
       display: grid; place-items: center; font-weight: 800; font-size: 22px;
-      background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border);
+      background: linear-gradient(135deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
+      border: 1px solid var(--glass-border);
+      animation: floatLogo 3.6s ease-in-out infinite;
     }
-    .welcome-card h1 { margin: 0; font-size: 30px; letter-spacing: -0.6px; }
-    .welcome-card p { margin: 8px 0 24px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .welcome-card h1 { margin: 0; font-size: 27px; letter-spacing: -0.5px; }
+    .welcome-card p { margin: 8px 0 22px; color: var(--muted); font-size: 14px; line-height: 1.5; }
     .stack { display: flex; flex-direction: column; gap: 10px; }
 
-    .auth-card {
-      width: 100%; max-width: 400px; border-radius: 26px; padding: 26px;
-      text-align: left;
-    }
     .auth-card h2 { margin: 0 0 6px; font-size: 22px; }
     .auth-card .sub { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
 
     input, select, textarea, button {
       width: 100%; border-radius: 16px; font-family: inherit; font-size: 14px;
-      transition: 0.2s ease;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease, filter 0.2s ease;
     }
     input, select, textarea {
       padding: 13px 14px; margin-bottom: 10px; outline: none;
@@ -94,52 +138,48 @@
       border: 1px solid var(--glass-border);
     }
     input:focus, select:focus, textarea:focus {
-      border-color: rgba(255,255,255,0.34);
-      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.38);
+      background: rgba(255,255,255,0.09);
     }
     button {
       padding: 13px 16px; border: none; font-weight: 600; cursor: pointer;
       background: var(--accent); color: var(--accent-ink);
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     }
-    button:hover { filter: brightness(0.95); }
-    button:active { transform: scale(0.98); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button:hover { filter: brightness(0.96); transform: translateY(-1px); }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
     button.glass-btn {
-      background: rgba(255,255,255,0.07); color: var(--text);
+      background: rgba(255,255,255,0.08); color: var(--text);
       border: 1px solid var(--glass-border);
+    }
+    .divider {
+      display: flex; align-items: center; gap: 10px; margin: 14px 0;
+      color: var(--muted); font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: ""; flex: 1; height: 1px; background: var(--glass-border);
     }
     .err { color: var(--err); font-size: 13px; min-height: 18px; margin-bottom: 8px; }
     .ok { color: var(--ok); font-size: 13px; min-height: 18px; margin-bottom: 8px; }
-    .otp-hint {
-      font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.05);
-      border: 1px dashed var(--glass-border); border-radius: 14px; padding: 10px 12px;
-      margin-bottom: 12px; line-height: 1.45;
-    }
 
-    .shell {
-      position: relative; z-index: 1; height: 100%;
-      display: flex; flex-direction: column;
-    }
-    .workspace {
-      flex: 1; display: flex; min-height: 0; overflow: hidden;
-    }
+    .shell { height: 100%; display: flex; flex-direction: column; }
+    .workspace { flex: 1; display: flex; min-height: 0; overflow: hidden; }
     .pane {
       width: 340px; display: flex; flex-direction: column; padding: 14px; gap: 12px;
       border-right: 1px solid var(--glass-border); overflow-y: auto;
     }
-    .pane-head {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 4px 2px;
-    }
+    .pane-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px; }
     .pane-head h3 { margin: 0; font-size: 18px; letter-spacing: -0.3px; }
 
     .row-card {
       display: flex; align-items: center; gap: 12px; padding: 11px 12px;
       border-radius: 18px; background: rgba(255,255,255,0.04);
       border: 1px solid transparent; cursor: pointer;
+      transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
     }
-    .row-card:hover { background: rgba(255,255,255,0.08); }
-    .row-card.active { background: rgba(255,255,255,0.12); border-color: var(--glass-border); }
+    .row-card:hover { background: rgba(255,255,255,0.09); transform: translateX(2px); }
+    .row-card.active { background: rgba(255,255,255,0.13); border-color: var(--glass-border); }
 
     .avatar {
       width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
@@ -157,13 +197,10 @@
       background: var(--badge); color: #fff; font-size: 11px; font-weight: 700;
       display: inline-grid; place-items: center;
     }
-
     .req-actions { display: flex; gap: 6px; }
-    .mini-btn { width: auto; padding: 7px 11px; border-radius: 12px; font-size: 12px; }
+    .mini-btn { width: auto; padding: 7px 12px; border-radius: 12px; font-size: 12px; }
 
-    .chat-main {
-      flex: 1; display: flex; flex-direction: column; min-width: 0;
-    }
+    .chat-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
     .chat-top {
       height: 66px; padding: 0 16px; display: flex; align-items: center; gap: 10px;
       border-bottom: 1px solid var(--glass-border);
@@ -175,9 +212,9 @@
     .msg {
       max-width: min(76%, 540px); padding: 11px 14px; border-radius: 20px;
       font-size: 14px; line-height: 1.45; word-wrap: break-word;
-      animation: pop 0.2s ease;
+      animation: pop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.97); } to { opacity: 1; transform: none; } }
     .msg.me { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 6px; }
     .msg.them {
       align-self: flex-start; background: var(--glass-strong);
@@ -203,9 +240,9 @@
     .nav-btn {
       flex: 1; border-radius: 18px; background: transparent; color: var(--muted);
       display: flex; align-items: center; justify-content: center; gap: 7px;
-      font-size: 13px; font-weight: 600; position: relative;
+      font-size: 13px; font-weight: 600;
     }
-    .nav-btn.active { background: rgba(255,255,255,0.1); color: var(--text); border: 1px solid var(--glass-border); }
+    .nav-btn.active { background: rgba(255,255,255,0.12); color: var(--text); border: 1px solid var(--glass-border); }
 
     @media (max-width: 840px) {
       .pane { width: 100%; border-right: none; }
@@ -219,171 +256,166 @@
   <div class="ambient">
     <div class="orb a"></div>
     <div class="orb b"></div>
+    <div class="orb c"></div>
   </div>
 
-  <!-- KARŞILAMA EKRANI -->
-  <section id="welcomeScreen" class="welcome-wrap">
-    <div class="welcome-card glass">
-      <div class="logo-mark">N</div>
-      <h1 id="wTitle">Hoş Geldiniz</h1>
-      <p id="wSub">Sade, hızlı ve kalıcı mesajlaşma alanı.</p>
-      <div class="stack">
-        <button id="goLoginBtn">Giriş Yap</button>
-        <button id="goRegisterBtn" class="glass-btn">Kayıt Ol</button>
-      </div>
+  <!-- SABİT ÜST BAŞLIK -->
+  <header class="app-header glass">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>NivaNexus Chat</span>
     </div>
-  </section>
+    <span id="statusPill" class="header-pill">Google Giriş</span>
+  </header>
 
-  <!-- GİRİŞ EKRANI -->
-  <section id="loginScreen" class="welcome-wrap hidden">
-    <div class="auth-card glass">
-      <h2>Giriş Yap</h2>
-      <p class="sub">E-posta ve şifrenle devam et.</p>
-      <input id="loginEmail" type="email" placeholder="E-posta" autocomplete="email" />
-      <input id="loginPass" type="password" placeholder="Şifre" autocomplete="current-password" />
-      <div id="loginErr" class="err"></div>
-      <div class="stack">
-        <button id="doLoginBtn">Giriş Yap</button>
-        <button id="backFromLoginBtn" class="glass-btn">Geri</button>
+  <div class="page-stage">
+    <!-- KARŞILAMA EKRANI -->
+    <section id="welcomeScreen" class="welcome-wrap">
+      <div class="welcome-card glass">
+        <div class="logo-mark">NN</div>
+        <h1>NivaNexus Chat</h1>
+        <p>Akıcı Liquid Glass arayüz, anlık mesajlaşma ve Google hesabıyla güvenli giriş.</p>
+        <div class="stack">
+          <button id="googleWelcomeBtn">Google ile Devam Et</button>
+          <button id="goLoginBtn" class="glass-btn">E-posta ile Giriş Yap</button>
+          <button id="goRegisterBtn" class="glass-btn">E-posta ile Kayıt Ol</button>
+        </div>
+        <div id="welcomeErr" class="err" style="margin-top:10px;"></div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- KAYIT + 6 HANELİ KOD DOĞRULAMA -->
-  <section id="registerScreen" class="welcome-wrap hidden">
-    <div class="auth-card glass">
-      <div id="regStep1">
+    <!-- GİRİŞ EKRANI -->
+    <section id="loginScreen" class="welcome-wrap hidden">
+      <div class="auth-card glass">
+        <h2>Giriş Yap</h2>
+        <p class="sub">Google hesabınla veya e-posta ve şifrenle devam et.</p>
+        <button id="googleLoginBtn" style="margin-bottom:10px;">Google ile Devam Et</button>
+        <div class="divider">veya</div>
+        <input id="loginEmail" type="email" placeholder="E-posta adresi" autocomplete="email" />
+        <input id="loginPass" type="password" placeholder="Şifre" autocomplete="current-password" />
+        <div id="loginErr" class="err"></div>
+        <div class="stack">
+          <button id="doLoginBtn">E-posta ile Giriş Yap</button>
+          <button id="backFromLoginBtn" class="glass-btn">Geri</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KAYIT EKRANI -->
+    <section id="registerScreen" class="welcome-wrap hidden">
+      <div class="auth-card glass">
         <h2>Kayıt Ol</h2>
-        <p class="sub">E-posta ile hesap aç, ardından doğrulama kodunu gir.</p>
+        <p class="sub">Hızlıca Google ile katıl veya e-posta ile hesap oluştur.</p>
+        <button id="googleRegisterBtn" style="margin-bottom:10px;">Google ile Devam Et</button>
+        <div class="divider">veya</div>
         <input id="regName" type="text" placeholder="Ad / Görünen isim" />
         <input id="regEmail" type="email" placeholder="E-posta adresi" autocomplete="email" />
         <input id="regPass" type="password" placeholder="Şifre (en az 6 karakter)" autocomplete="new-password" />
         <div id="regErr" class="err"></div>
         <div class="stack">
-          <button id="doRegisterBtn">Kod Gönder & Kayıt Ol</button>
+          <button id="doRegisterBtn">Hesap Oluştur</button>
           <button id="backFromRegBtn" class="glass-btn">Geri</button>
         </div>
       </div>
+    </section>
 
-      <div id="regStep2" class="hidden">
-        <h2>E-postayı Doğrula</h2>
-        <p class="sub">E-postana gönderilen 6 haneli kodu gir.</p>
-        <div id="otpStatusBox" class="otp-hint"></div>
-        <input id="otpInput" type="text" maxlength="6" inputmode="numeric" placeholder="000000" />
-        <div id="otpErr" class="err"></div>
-        <div id="otpOk" class="ok"></div>
-        <div class="stack">
-          <button id="verifyOtpBtn">Doğrula ve Bitir</button>
-          <button id="resendOtpBtn" class="glass-btn">Kodu Tekrar Gönder</button>
-          <button id="otpLogoutBtn" class="glass-btn">Çıkış Yap</button>
-        </div>
-      </div>
-    </div>
-  </section>
+    <!-- ANA UYGULAMA -->
+    <section id="appScreen" class="shell hidden">
+      <div id="workspace" class="workspace">
+        <aside id="tabChats" class="pane glass">
+          <div class="pane-head">
+            <h3>Sohbetler</h3>
+          </div>
+          <div id="chatList" class="stack"></div>
+        </aside>
 
-  <!-- ANA UYGULAMA -->
-  <section id="appScreen" class="shell hidden">
-    <div id="workspace" class="workspace">
-      <aside id="tabChats" class="pane glass">
-        <div class="pane-head">
-          <h3 id="hChats">Sohbet</h3>
-        </div>
-        <div id="chatList" class="stack"></div>
-      </aside>
+        <aside id="tabFriends" class="pane glass hidden">
+          <div class="pane-head">
+            <h3>Arkadaşlar</h3>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="reqEmailInput" type="email" placeholder="Arkadaş e-postası" style="margin:0;flex:1;" />
+            <button id="sendReqBtn" style="width:auto;padding:0 16px;">İstek</button>
+          </div>
+          <div id="reqMsg" class="ok" style="margin:0;"></div>
+          <div class="sub">Gelen İstekler</div>
+          <div id="incomingList" class="stack"></div>
+          <div class="sub">Arkadaş Listesi</div>
+          <div id="friendsList" class="stack"></div>
+        </aside>
 
-      <aside id="tabFriends" class="pane glass hidden">
-        <div class="pane-head">
-          <h3 id="hFriends">Arkadaşlar</h3>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <input id="reqEmailInput" type="email" placeholder="Arkadaş e-postası" style="margin:0;flex:1;" />
-          <button id="sendReqBtn" style="width:auto;padding:0 16px;">İstek</button>
-        </div>
-        <div id="reqMsg" class="ok" style="margin:0;"></div>
-        <div class="sub">Gelen İstekler</div>
-        <div id="incomingList" class="stack"></div>
-        <div class="sub">Arkadaş Listesi</div>
-        <div id="friendsList" class="stack"></div>
-      </aside>
-
-      <aside id="tabSettings" class="pane glass hidden">
-        <div class="pane-head">
-          <h3 id="hSettings">Ayarlar</h3>
-        </div>
-        <div class="settings-box">
-          <div class="card-box">
-            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-              <div id="setAvatar" class="avatar" style="width:56px;height:56px;">N</div>
-              <div class="meta">
-                <div id="setEmail" class="sub">-</div>
-                <input id="photoInput" type="file" accept="image/*" style="margin:6px 0 0;padding:8px;" />
+        <aside id="tabSettings" class="pane glass hidden">
+          <div class="pane-head">
+            <h3>Ayarlar</h3>
+          </div>
+          <div class="settings-box">
+            <div class="card-box">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+                <div id="setAvatar" class="avatar" style="width:56px;height:56px;">N</div>
+                <div class="meta">
+                  <div id="setEmail" class="sub">-</div>
+                  <input id="photoInput" type="file" accept="image/*" style="margin:6px 0 0;padding:8px;" />
+                </div>
               </div>
+              <label>Görünen İsim</label>
+              <input id="setName" type="text" placeholder="Adın" />
+              <label>Hakkında</label>
+              <textarea id="setBio" rows="2" placeholder="Kısa bir not yaz..."></textarea>
+              <button id="saveProfileBtn">Profili Kaydet</button>
+              <div id="saveOk" class="ok" style="margin-top:8px;"></div>
             </div>
-            <label>Görünen İsim</label>
-            <input id="setName" type="text" placeholder="İsmin" />
-            <label>Hakkında</label>
-            <textarea id="setBio" rows="2" placeholder="Kısa not"></textarea>
-            <button id="saveProfileBtn">Profili Kaydet</button>
-            <div id="saveOk" class="ok" style="margin-top:8px;"></div>
+
+            <div class="card-box">
+              <label>Tema</label>
+              <select id="themeSelect">
+                <option value="glass">Liquid Glass (Koyu)</option>
+                <option value="oled">Tam Siyah (OLED)</option>
+              </select>
+            </div>
+
+            <button id="logoutBtn" class="glass-btn">Çıkış Yap</button>
           </div>
+        </aside>
 
-          <div class="card-box">
-            <label>Tema</label>
-            <select id="themeSelect">
-              <option value="glass">Liquid Glass (Koyu)</option>
-              <option value="oled">Tam Siyah (OLED)</option>
-            </select>
+        <main id="chatMain" class="chat-main glass only-mobile-hide">
+          <header class="chat-top">
+            <button id="backBtn" class="glass-btn back-btn">←</button>
+            <div id="chatAvatar" class="avatar" style="width:38px;height:38px;">?</div>
+            <div class="meta">
+              <div id="chatTitle" class="name">Bir sohbet seç</div>
+              <div id="chatSub" class="sub">Mesajlaşmaya başlamak için arkadaş seç</div>
+            </div>
+          </header>
+          <div id="messagesBox" class="messages"></div>
+          <form id="msgForm" class="composer">
+            <input id="msgInput" type="text" placeholder="Mesaj yaz..." autocomplete="off" />
+            <button type="submit">Gönder</button>
+          </form>
+        </main>
+      </div>
 
-            <label>Dil</label>
-            <select id="langSelect">
-              <option value="tr">Türkçe</option>
-              <option value="az">Azərbaycanca</option>
-              <option value="en">English</option>
-            </select>
-          </div>
+      <nav class="bottom-nav glass">
+        <button id="navChats" class="nav-btn active">
+          <span>Sohbet</span>
+          <span id="totalBadge" class="badge hidden">0</span>
+        </button>
+        <button id="navFriends" class="nav-btn">
+          <span>Arkadaşlar</span>
+          <span id="reqBadge" class="badge hidden">0</span>
+        </button>
+        <button id="navSettings" class="nav-btn">
+          <span>Ayarlar</span>
+        </button>
+      </nav>
+    </section>
+  </div>
 
-          <button id="logoutBtn" class="glass-btn">Çıkış Yap</button>
-        </div>
-      </aside>
-
-      <main id="chatMain" class="chat-main glass only-mobile-hide">
-        <header class="chat-top">
-          <button id="backBtn" class="glass-btn back-btn">←</button>
-          <div id="chatAvatar" class="avatar" style="width:38px;height:38px;">?</div>
-          <div class="meta">
-            <div id="chatTitle" class="name">Sohbet seç</div>
-            <div id="chatSub" class="sub">-</div>
-          </div>
-        </header>
-        <div id="messagesBox" class="messages"></div>
-        <form id="msgForm" class="composer">
-          <input id="msgInput" type="text" placeholder="Mesaj yaz..." autocomplete="off" />
-          <button type="submit">Gönder</button>
-        </form>
-      </main>
-    </div>
-
-    <nav class="bottom-nav glass">
-      <button id="navChats" class="nav-btn active">
-        <span>Sohbet</span>
-        <span id="totalBadge" class="badge hidden">0</span>
-      </button>
-      <button id="navFriends" class="nav-btn">
-        <span>Arkadaşlar</span>
-        <span id="reqBadge" class="badge hidden">0</span>
-      </button>
-      <button id="navSettings" class="nav-btn">
-        <span>Ayarlar</span>
-      </button>
-    </nav>
-  </section>
-
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-      sendEmailVerification, signOut, onAuthStateChanged
+      getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult,
+      createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
       getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion, arrayRemove,
@@ -400,30 +432,20 @@
       measurementId: "G-E1BC7GWNV3"
     };
 
-    const EMAILJS_CONFIG = {
-      serviceId: "service_b0xqywm",
-      templateId: "template_t798297",
-      publicKey: "6qi0LDICZryEfiLIB"
-    };
-
-    if (window.emailjs) {
-      window.emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
-    }
-
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
-
-    const i18n = {
-      tr: { welcome: "Hoş Geldiniz", sub: "Sade, hızlı ve kalıcı mesajlaşma alanı.", chats: "Sohbet", friends: "Arkadaşlar", settings: "Ayarlar", send: "Mesaj yaz..." },
-      az: { welcome: "Xoş Gəldiniz", sub: "Sadə, sürətli və qalıcı mesajlaşma sahəsi.", chats: "Söhbət", friends: "Dostlar", settings: "Ayarlar", send: "Mesaj yaz..." },
-      en: { welcome: "Welcome", sub: "Clean, fast, and persistent messaging.", chats: "Chats", friends: "Friends", settings: "Settings", send: "Write a message..." }
-    };
+    const googleProvider = new GoogleAuthProvider();
+    googleProvider.setCustomParameters({ prompt: "select_account" });
 
     const showOnly = (id) => {
       ["welcomeScreen", "loginScreen", "registerScreen", "appScreen"].forEach(s =>
         document.getElementById(s).classList.toggle("hidden", s !== id)
       );
+      const stage = document.querySelector(".page-stage");
+      stage.style.animation = "none";
+      void stage.offsetHeight;
+      stage.style.animation = "viewIn 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
     };
 
     const normEmail = (e) => (e || "").trim().toLowerCase();
@@ -441,24 +463,15 @@
     const peerCache = {};
     const unreadMap = {};
 
-    function applyPrefs() {
-      const theme = localStorage.getItem("nexus_theme") || "glass";
-      const lang = localStorage.getItem("nexus_lang") || "tr";
+    function applyTheme() {
+      const theme = localStorage.getItem("nivanexus_theme") || "glass";
       document.body.classList.toggle("theme-oled", theme === "oled");
       document.getElementById("themeSelect").value = theme;
-      document.getElementById("langSelect").value = lang;
-      const t = i18n[lang] || i18n.tr;
-      document.getElementById("wTitle").textContent = t.welcome;
-      document.getElementById("wSub").textContent = t.sub;
-      document.getElementById("hChats").textContent = t.chats;
-      document.getElementById("hFriends").textContent = t.friends;
-      document.getElementById("hSettings").textContent = t.settings;
-      document.getElementById("msgInput").placeholder = t.send;
     }
 
     function avatarHtml(profile, fallback) {
       if (profile?.photo) return `<img src="${esc(profile.photo)}" alt="" />`;
-      return esc((profile?.name || fallback || "?").slice(0, 1).toUpperCase());
+      return esc((profile?.name || fallback || "N").slice(0, 1).toUpperCase());
     }
 
     function updateBadges() {
@@ -473,24 +486,57 @@
       rb.classList.toggle("hidden", reqCount <= 0);
     }
 
-    async function sendOtpEmail(email, name, code) {
-      if (!window.emailjs) throw new Error("EmailJS yüklenemedi.");
-      await window.emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, {
-        to_email: email,
-        email: email,
-        name: name || email,
-        code: code,
-        otp: code
-      });
+    async function ensureUserDoc(user, customName = "") {
+      if (!user?.email) return;
+      const email = normEmail(user.email);
+      const ref = doc(db, "users", docKey(email));
+      const snap = await getDoc(ref);
+      if (!snap.exists()) {
+        await setDoc(ref, {
+          email,
+          name: customName || user.displayName || email.split("@")[0],
+          bio: "",
+          photo: user.photoURL || "",
+          provider: user.providerData?.[0]?.providerId || "google",
+          verified: true,
+          friends: [],
+          requests: []
+        });
+      } else if (user.photoURL && !snap.data()?.photo) {
+        await updateDoc(ref, { photo: user.photoURL, verified: true });
+      }
     }
 
+    async function signInWithGoogle(errTargetId) {
+      const errEl = document.getElementById(errTargetId);
+      errEl.textContent = "";
+      try {
+        const res = await signInWithPopup(auth, googleProvider);
+        await ensureUserDoc(res.user);
+      } catch (e) {
+        if (e?.code === "auth/popup-blocked" || e?.code === "auth/operation-not-supported-in-this-environment") {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
+        errEl.textContent = e?.message || "Google ile giriş başarısız oldu.";
+      }
+    }
+
+    getRedirectResult(auth)
+      .then(async (res) => {
+        if (res?.user) await ensureUserDoc(res.user);
+      })
+      .catch((e) => {
+        const el = document.getElementById("welcomeErr");
+        if (el && e?.message) el.textContent = e.message;
+      });
+
+    document.getElementById("googleWelcomeBtn").onclick = () => signInWithGoogle("welcomeErr");
+    document.getElementById("googleLoginBtn").onclick = () => signInWithGoogle("loginErr");
+    document.getElementById("googleRegisterBtn").onclick = () => signInWithGoogle("regErr");
+
     document.getElementById("goLoginBtn").onclick = () => showOnly("loginScreen");
-    document.getElementById("goRegisterBtn").onclick = () => {
-      document.getElementById("regStep1").classList.remove("hidden");
-      document.getElementById("regStep2").classList.add("hidden");
-      document.getElementById("regErr").textContent = "";
-      showOnly("registerScreen");
-    };
+    document.getElementById("goRegisterBtn").onclick = () => showOnly("registerScreen");
     document.getElementById("backFromLoginBtn").onclick = () => showOnly("welcomeScreen");
     document.getElementById("backFromRegBtn").onclick = () => showOnly("welcomeScreen");
 
@@ -498,79 +544,22 @@
       const btn = document.getElementById("doRegisterBtn");
       const err = document.getElementById("regErr");
       err.textContent = "";
-      const name = document.getElementById("regName").value.trim() || "User";
+      const name = document.getElementById("regName").value.trim() || "Kullanıcı";
       const email = normEmail(document.getElementById("regEmail").value);
       const pass = document.getElementById("regPass").value;
       if (!email.includes("@") || pass.length < 6) {
-        err.textContent = "Geçerli e-posta ve en az 6 karakter şifre gir.";
+        err.textContent = "Geçerli bir e-posta ve en az 6 karakter şifre gir.";
         return;
       }
       btn.disabled = true;
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
-        await sendEmailVerification(cred.user).catch(() => {});
-        const code = String(Math.floor(100000 + Math.random() * 900000));
-        const expiresAt = Date.now() + 10 * 60 * 1000;
-        await setDoc(doc(db, "users", docKey(email)), {
-          email, name, bio: "", photo: "", verified: false,
-          otp: code, otpExpiresAt: expiresAt, friends: [], requests: []
-        });
-        await sendOtpEmail(email, name, code);
-        document.getElementById("otpStatusBox").textContent = `${email} adresine 6 haneli doğrulama kodu gönderildi (spam kutusunu da kontrol et).`;
-        document.getElementById("otpErr").textContent = "";
-        document.getElementById("otpOk").textContent = "";
-        document.getElementById("regStep1").classList.add("hidden");
-        document.getElementById("regStep2").classList.remove("hidden");
+        await ensureUserDoc(cred.user, name);
       } catch (e) {
-        err.textContent = e.message || "Kayıt sırasında hata oluştu.";
+        err.textContent = e?.message || "Kayıt sırasında hata oluştu.";
       } finally {
         btn.disabled = false;
       }
-    };
-
-    document.getElementById("resendOtpBtn").onclick = async () => {
-      const btn = document.getElementById("resendOtpBtn");
-      const err = document.getElementById("otpErr");
-      const ok = document.getElementById("otpOk");
-      err.textContent = "";
-      ok.textContent = "";
-      if (!auth.currentUser?.email) return;
-      btn.disabled = true;
-      try {
-        const email = normEmail(auth.currentUser.email);
-        const code = String(Math.floor(100000 + Math.random() * 900000));
-        const expiresAt = Date.now() + 10 * 60 * 1000;
-        await updateDoc(doc(db, "users", docKey(email)), { otp: code, otpExpiresAt: expiresAt });
-        await sendOtpEmail(email, me?.name || email, code);
-        ok.textContent = "Yeni doğrulama kodu gönderildi.";
-      } catch (e) {
-        err.textContent = e.message || "Kod gönderilemedi.";
-      } finally {
-        btn.disabled = false;
-      }
-    };
-
-    document.getElementById("verifyOtpBtn").onclick = async () => {
-      const err = document.getElementById("otpErr");
-      const ok = document.getElementById("otpOk");
-      err.textContent = "";
-      ok.textContent = "";
-      const code = document.getElementById("otpInput").value.trim();
-      if (!auth.currentUser?.email) return;
-      const key = docKey(auth.currentUser.email);
-      const snap = await getDoc(doc(db, "users", key));
-      const data = snap.data() || {};
-      if (!data.otp || code !== String(data.otp)) {
-        err.textContent = "Kod hatalı.";
-        return;
-      }
-      if (data.otpExpiresAt && Date.now() > Number(data.otpExpiresAt)) {
-        err.textContent = "Kodun süresi doldu. Yeni kod gönder.";
-        return;
-      }
-      await updateDoc(doc(db, "users", key), { verified: true, otp: "", otpExpiresAt: 0 });
-      ok.textContent = "E-posta doğrulandı.";
-      showOnly("appScreen");
     };
 
     document.getElementById("doLoginBtn").onclick = async () => {
@@ -583,7 +572,7 @@
           document.getElementById("loginPass").value
         );
       } catch (e) {
-        err.textContent = e.message || "Giriş başarısız.";
+        err.textContent = e?.message || "Giriş başarısız.";
       }
     };
 
@@ -612,7 +601,7 @@
       if (!tSnap.exists()) { msg.textContent = "Kullanıcı bulunamadı."; return; }
       await updateDoc(tRef, { requests: arrayUnion(me.email) });
       document.getElementById("reqEmailInput").value = "";
-      msg.textContent = "İstek gönderildi.";
+      msg.textContent = "Arkadaşlık isteği gönderildi.";
     };
 
     async function acceptRequest(senderEmail) {
@@ -658,6 +647,9 @@
 
       const chatList = document.getElementById("chatList");
       chatList.innerHTML = "";
+      if (!friends.length) {
+        chatList.innerHTML = `<div class="sub" style="padding:8px 2px;">Henüz sohbet yok. Arkadaşlar sekmesinden istek gönder.</div>`;
+      }
       friends.forEach(f => {
         const p = peerCache[f] || { email: f, name: f };
         const div = document.createElement("div");
@@ -689,9 +681,7 @@
         div.className = "row-card";
         div.innerHTML = `
           <div class="meta"><div class="name">${esc(reqEmail)}</div></div>
-          <div class="req-actions">
-            <button class="mini-btn">Kabul</button>
-          </div>
+          <div class="req-actions"><button class="mini-btn">Kabul</button></div>
         `;
         div.querySelector("button").onclick = () => acceptRequest(reqEmail);
         inc.appendChild(div);
@@ -764,16 +754,12 @@
       const bio = document.getElementById("setBio").value.trim();
       const photo = pendingPhoto || me.photo || "";
       await updateDoc(doc(db, "users", docKey(me.email)), { name, bio, photo });
-      document.getElementById("saveOk").textContent = "Kaydedildi.";
+      document.getElementById("saveOk").textContent = "Profil kaydedildi.";
     };
 
     document.getElementById("themeSelect").onchange = (e) => {
-      localStorage.setItem("nexus_theme", e.target.value);
-      applyPrefs();
-    };
-    document.getElementById("langSelect").onchange = (e) => {
-      localStorage.setItem("nexus_lang", e.target.value);
-      applyPrefs();
+      localStorage.setItem("nivanexus_theme", e.target.value);
+      applyTheme();
     };
 
     const doLogout = async () => {
@@ -784,25 +770,23 @@
       await signOut(auth);
     };
     document.getElementById("logoutBtn").onclick = doLogout;
-    document.getElementById("otpLogoutBtn").onclick = doLogout;
 
-    applyPrefs();
+    applyTheme();
 
     onAuthStateChanged(auth, async (user) => {
       if (unsubProfile) { unsubProfile(); unsubProfile = null; }
-      if (!user) { showOnly("welcomeScreen"); return; }
+      if (!user) {
+        document.getElementById("statusPill").textContent = "Google Giriş";
+        showOnly("welcomeScreen");
+        return;
+      }
+      await ensureUserDoc(user);
       const key = docKey(user.email);
       unsubProfile = onSnapshot(doc(db, "users", key), (snap) => {
         if (!snap.exists()) return;
         me = snap.data();
+        document.getElementById("statusPill").textContent = me.name || "Çevrimiçi";
         updateBadges();
-        if (!me.verified) {
-          document.getElementById("otpStatusBox").textContent = `${me.email} adresine gönderilen 6 haneli kodu gir.`;
-          document.getElementById("regStep1").classList.add("hidden");
-          document.getElementById("regStep2").classList.remove("hidden");
-          showOnly("registerScreen");
-          return;
-        }
         document.getElementById("setEmail").textContent = me.email;
         document.getElementById("setName").value = me.name || "";
         document.getElementById("setBio").value = me.bio || "";
