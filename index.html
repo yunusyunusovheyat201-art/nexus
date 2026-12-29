@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexus — Beta v1</title>
+  <style>
+    :root {
+      --bg: #090b10;
+      --panel: rgba(18, 22, 34, 0.78);
+      --panel-strong: rgba(24, 29, 45, 0.92);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #eef2ff;
+      --muted: #9aa4bf;
+      --accent: #6366f1;
+      --accent-2: #06b6d4;
+      --ok: #22c55e;
+      --err: #f43f5e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Hareketli Premium Arka Plan */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.42;
+      animation: floatBlob 14s ease-in-out infinite alternate;
+    }
+    .blob.b1 {
+      width: 420px; height: 420px;
+      background: #4f46e5;
+      top: -120px; left: -100px;
+    }
+    .blob.b2 {
+      width: 380px; height: 380px;
+      background: #0891b2;
+      bottom: -140px; right: -90px;
+      animation-delay: -5s;
+    }
+    .blob.b3 {
+      width: 260px; height: 260px;
+      background: #9333ea;
+      top: 40%; left: 45%;
+      opacity: 0.25;
+      animation-duration: 19s;
+    }
+    @keyframes floatBlob {
+      0% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(35px, -25px) scale(1.08); }
+      100% { transform: translate(-25px, 30px) scale(0.96); }
+    }
+
+    .hidden { display: none !important; }
+
+    /* Giriş / Kayıt */
+    .auth-wrap {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      animation: cardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .brand-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      color: #c7d2fe;
+      font-weight: 600;
+    }
+    .auth-card h1 { margin: 0; font-size: 26px; letter-spacing: -0.4px; }
+    .auth-card p { margin: 4px 0 18px; color: var(--muted); font-size: 14px; }
+
+    input, textarea, button {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(10, 13, 22, 0.72);
+      color: var(--text);
+      font-size: 14px;
+      transition: 0.2s ease;
+      font-family: inherit;
+    }
+    input, textarea { padding: 12px 13px; margin-bottom: 10px; outline: none; }
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+    button {
+      padding: 12px 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    button:active { transform: translateY(0) scale(0.98); }
+    button.ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 600;
+    }
+    .err { color: var(--err); font-size: 13px; min-height: 18px; margin-bottom: 6px; }
+    .ok { color: var(--ok); font-size: 13px; min-height: 18px; margin-bottom: 6px; }
+
+    /* Ana Uygulama */
+    .app {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      display: flex;
+      overflow: hidden;
+    }
+    .sidebar {
+      width: 310px;
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+    }
+    .me-card {
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .avatar {
+      width: 42px; height: 42px;
+      border-radius: 14px;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 16px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      flex-shrink: 0;
+      position: relative;
+    }
+    .avatar::after {
+      content: "";
+      position: absolute;
+      width: 11px; height: 11px;
+      border-radius: 50%;
+      background: var(--ok);
+      border: 2px solid #121622;
+      bottom: -2px; right: -2px;
+    }
+    .me-meta { flex: 1; min-width: 0; }
+    .me-name { font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .me-tag { font-size: 12px; color: var(--muted); }
+    .icon-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      width: auto; padding: 8px 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+    }
+
+    .add-box { display: flex; gap: 8px; }
+    .add-box input { margin: 0; }
+    .add-box button { width: auto; padding: 0 16px; }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .friends {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .friend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+    .friend:hover { background: rgba(255,255,255,0.07); transform: translateX(2px); }
+    .friend.active {
+      background: rgba(99, 102, 241, 0.2);
+      border-color: rgba(99, 102, 241, 0.55);
+    }
+    .friend-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Sohbet Alanı */
+    .chat {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: rgba(9, 11, 16, 0.45);
+    }
+    .chat-top {
+      height: 64px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chat-user { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .back-btn { display: none; width: auto; padding: 8px 12px; }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: min(76%, 560px);
+      padding: 11px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.45;
+      word-wrap: break-word;
+      animation: msgPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes msgPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg.me {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.28);
+    }
+    .msg.them {
+      align-self: flex-start;
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
+    }
+    .msg-head { font-size: 11px; opacity: 0.75; margin-bottom: 3px; font-weight: 600; }
+
+    .composer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      display: flex;
+      gap: 10px;
+    }
+    .composer input { margin: 0; flex: 1; }
+    .composer button { width: auto; padding: 0 20px; }
+
+    /* Profil Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel-strong);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      animation: cardIn 0.25s ease;
+    }
+    .modal-card h2 { margin: 0 0 12px; font-size: 19px; }
+    .modal-actions { display: flex; gap: 8px; }
+
+    /* Tablet & Mobil */
+    @media (max-width: 820px) {
+      .sidebar { width: 100%; border-right: none; }
+      .app.chat-open .sidebar { display: none; }
+      .app:not(.chat-open) .chat { display: none; }
+      .back-btn { display: inline-flex; align-items: center; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+  </div>
+
+  <!-- GİRİŞ / KAYIT -->
+  <section id="authScreen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand-row">
+        <h1>Nexus</h1>
+        <span class="brand-badge">BETA v1</span>
+      </div>
+      <p>Hesap aç veya giriş yap; arkadaşların ve sohbetlerin kalıcı saklansın.</p>
+      <input id="authUser" type="text" placeholder="Kullanıcı adı (örn: yunus_01)" autocomplete="username" />
+      <input id="authPass" type="password" placeholder="Şifre" autocomplete="current-password" />
+      <input id="authName" type="text" placeholder="Görünen ad (kayıt için)" />
+      <div id="authMsg" class="err"></div>
+      <button id="loginBtn">Giriş Yap</button>
+      <button id="registerBtn" class="ghost">Yeni Hesap Oluştur</button>
+    </div>
+  </section>
+
+  <!-- ANA SOHBET EKRANI -->
+  <section id="appScreen" class="app hidden">
+    <aside class="sidebar">
+      <div class="me-card">
+        <div id="meAvatar" class="avatar">N</div>
+        <div class="me-meta">
+          <div id="meName" class="me-name">-</div>
+          <div id="meTag" class="me-tag">@-</div>
+        </div>
+        <div class="icon-actions">
+          <button id="openProfileBtn" class="icon-btn" title="Profil">⚙</button>
+          <button id="logoutBtn" class="icon-btn" title="Çıkış">⎋</button>
+        </div>
+      </div>
+
+      <div class="add-box">
+        <input id="friendInput" type="text" placeholder="Kullanıcı adı ile arkadaş ekle" />
+        <button id="addFriendBtn">Ekle</button>
+      </div>
+      <div id="friendStatus" class="err" style="min-height:14px;margin:0;"></div>
+
+      <div class="section-title">Arkadaşlar</div>
+      <div id="friendsList" class="friends"></div>
+    </aside>
+
+    <main class="chat">
+      <header class="chat-top">
+        <div class="chat-user">
+          <button id="backBtn" class="ghost back-btn">←</button>
+          <div id="chatAvatar" class="avatar" style="width:36px;height:36px;font-size:14px;">?</div>
+          <div>
+            <div id="chatTitle" style="font-weight:700;font-size:15px;">Sohbet seç</div>
+            <div id="chatBio" class="friend-sub">Sol listeden bir arkadaş seç veya ekle</div>
+          </div>
+        </div>
+      </header>
+
+      <div id="messagesBox" class="messages"></div>
+
+      <form id="msgForm" class="composer">
+        <input id="msgInput" type="text" placeholder="Nexus'ta mesaj yaz..." autocomplete="off" />
+        <button type="submit">Gönder</button>
+      </form>
+    </main>
+  </section>
+
+  <!-- PROFİL DÜZENLEME MODALI -->
+  <div id="profileModal" class="modal hidden">
+    <div class="modal-card">
+      <h2>Profilini Düzenle</h2>
+      <input id="profName" type="text" placeholder="Görünen ad" />
+      <textarea id="profBio" rows="3" placeholder="Hakkında / durum mesajı..."></textarea>
+      <div id="profStatus" class="ok"></div>
+      <div class="modal-actions">
+        <button id="saveProfileBtn">Kaydet</button>
+        <button id="closeProfileBtn" class="ghost">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion,
+      collection, addDoc, query, orderBy, onSnapshot, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCNk1yrRDK8R2BEGNKRlpORoBqSmju0IOU",
+      authDomain: "nexus-3b0a6.firebaseapp.com",
+      projectId: "nexus-3b0a6",
+      storageBucket: "nexus-3b0a6.firebasestorage.app",
+      messagingSenderId: "42372874137",
+      appId: "1:42372874137:web:da5e54005465f043da5d08",
+      measurementId: "G-E1BC7GWNV3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const authScreen = document.getElementById("authScreen");
+    const appScreen = document.getElementById("appScreen");
+    const authMsg = document.getElementById("authMsg");
+    const friendStatus = document.getElementById("friendStatus");
+    const friendsList = document.getElementById("friendsList");
+    const messagesBox = document.getElementById("messagesBox");
+    const profileModal = document.getElementById("profileModal");
+
+    let currentUser = null;
+    let activeFriend = null;
+    let unsubMsgs = null;
+    const friendProfiles = {};
+
+    const cleanUser = (u) => u.trim().toLowerCase().replace(/[^a-z0-9_.-]/g, "");
+    const chatId = (a, b) => [a, b].sort().join("__");
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+
+    async function hashPass(p) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(p));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function renderMe() {
+      const name = currentUser.displayName || currentUser.username;
+      document.getElementById("meName").textContent = name;
+      document.getElementById("meTag").textContent = "@" + currentUser.username;
+      document.getElementById("meAvatar").textContent = name.slice(0, 1).toUpperCase();
+    }
+
+    async function openApp(user) {
+      currentUser = user;
+      localStorage.setItem("nexus_user", user.username);
+      authScreen.classList.add("hidden");
+      appScreen.classList.remove("hidden");
+      renderMe();
+      await loadFriends(user.friends || []);
+    }
+
+    async function loadFriends(list) {
+      friendsList.innerHTML = "";
+      if (!list.length) {
+        friendsList.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:8px;">Henüz arkadaş yok. Kullanıcı adı yazıp ekle.</div>';
+        return;
+      }
+      for (const f of list) {
+        const snap = await getDoc(doc(db, "users", f));
+        if (snap.exists()) friendProfiles[f] = snap.data();
+        const p = friendProfiles[f] || { username: f, displayName: f, bio: "" };
+        const div = document.createElement("div");
+        div.className = "friend" + (activeFriend === f ? " active" : "");
+        div.innerHTML = `
+          <div class="avatar" style="width:36px;height:36px;font-size:14px;">${esc((p.displayName || f).slice(0,1).toUpperCase())}</div>
+          <div style="min-width:0;flex:1;">
+            <div class="me-name">${esc(p.displayName || f)}</div>
+            <div class="friend-sub">@${esc(f)}${p.bio ? " • " + esc(p.bio) : ""}</div>
+          </div>
+        `;
+        div.onclick = () => selectFriend(f);
+        friendsList.appendChild(div);
+      }
+    }
+
+    function selectFriend(f) {
+      activeFriend = f;
+      const p = friendProfiles[f] || { username: f, displayName: f, bio: "" };
+      document.getElementById("chatTitle").textContent = p.displayName || f;
+      document.getElementById("chatAvatar").textContent = (p.displayName || f).slice(0, 1).toUpperCase();
+      document.getElementById("chatBio").textContent = p.bio ? `@${f} • ${p.bio}` : `@${f}`;
+      appScreen.classList.add("chat-open");
+      loadFriends(currentUser.friends || []);
+
+      if (unsubMsgs) unsubMsgs();
+      const cid = chatId(currentUser.username, f);
+      const q = query(collection(db, "chats", cid, "messages"), orderBy("createdAt", "asc"));
+      unsubMsgs = onSnapshot(q, (snap) => {
+        messagesBox.innerHTML = "";
+        snap.forEach((d) => {
+          const m = d.data();
+          const mine = m.sender === currentUser.username;
+          const el = document.createElement("div");
+          el.className = "msg " + (mine ? "me" : "them");
+          el.innerHTML = `<div class="msg-head">@${esc(m.sender)}</div>${esc(m.text)}`;
+          messagesBox.appendChild(el);
+        });
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+      });
+    }
+
+    // Kayıt
+    document.getElementById("registerBtn").onclick = async () => {
+      authMsg.className = "err";
+      authMsg.textContent = "";
+      const u = cleanUser(document.getElementById("authUser").value);
+      const p = document.getElementById("authPass").value;
+      const d = document.getElementById("authName").value.trim() || u;
+      if (u.length < 3 || p.length < 4) return authMsg.textContent = "Kullanıcı adı en az 3, şifre en az 4 karakter olmalı.";
+
+      const ref = doc(db, "users", u);
+      if ((await getDoc(ref)).exists()) return authMsg.textContent = "Bu kullanıcı adı zaten alınmış.";
+
+      const userData = { username: u, displayName: d, bio: "", passwordHash: await hashPass(p), friends: [] };
+      await setDoc(ref, userData);
+      openApp(userData);
+    };
+
+    // Giriş
+    document.getElementById("loginBtn").onclick = async () => {
+      authMsg.className = "err";
+      authMsg.textContent = "";
+      const u = cleanUser(document.getElementById("authUser").value);
+      const p = document.getElementById("authPass").value;
+      const snap = await getDoc(doc(db, "users", u));
+      if (!snap.exists()) return authMsg.textContent = "Kullanıcı bulunamadı.";
+      const data = snap.data();
+      if (data.passwordHash !== await hashPass(p)) return authMsg.textContent = "Şifre yanlış.";
+      openApp(data);
+    };
+
+    // Çıkış
+    document.getElementById("logoutBtn").onclick = () => {
+      localStorage.removeItem("nexus_user");
+      location.reload();
+    };
+
+    // Mobil geri
+    document.getElementById("backBtn").onclick = () => appScreen.classList.remove("chat-open");
+
+    // Profil Modal
+    document.getElementById("openProfileBtn").onclick = () => {
+      document.getElementById("profName").value = currentUser.displayName || currentUser.username;
+      document.getElementById("profBio").value = currentUser.bio || "";
+      document.getElementById("profStatus").textContent = "";
+      profileModal.classList.remove("hidden");
+    };
+    document.getElementById("closeProfileBtn").onclick = () => profileModal.classList.add("hidden");
+    document.getElementById("saveProfileBtn").onclick = async () => {
+      const displayName = document.getElementById("profName").value.trim() || currentUser.username;
+      const bio = document.getElementById("profBio").value.trim();
+      await updateDoc(doc(db, "users", currentUser.username), { displayName, bio });
+      currentUser.displayName = displayName;
+      currentUser.bio = bio;
+      renderMe();
+      document.getElementById("profStatus").textContent = "Profil kaydedildi.";
+      setTimeout(() => profileModal.classList.add("hidden"), 500);
+    };
+
+    // Arkadaş Ekle
+    document.getElementById("addFriendBtn").onclick = async () => {
+      friendStatus.textContent = "";
+      const f = cleanUser(document.getElementById("friendInput").value);
+      if (!f || f === currentUser.username) return friendStatus.textContent = "Geçerli bir kullanıcı adı yaz.";
+      const fRef = doc(db, "users", f);
+      const fSnap = await getDoc(fRef);
+      if (!fSnap.exists()) return friendStatus.textContent = "Böyle bir kullanıcı yok.";
+
+      await updateDoc(doc(db, "users", currentUser.username), { friends: arrayUnion(f) });
+      await updateDoc(fRef, { friends: arrayUnion(currentUser.username) });
+      if (!currentUser.friends.includes(f)) currentUser.friends.push(f);
+      friendProfiles[f] = fSnap.data();
+      document.getElementById("friendInput").value = "";
+      await loadFriends(currentUser.friends);
+      selectFriend(f);
+    };
+
+    // Mesaj Gönder
+    document.getElementById("msgForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!activeFriend) return;
+      const input = document.getElementById("msgInput");
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      const cid = chatId(currentUser.username, activeFriend);
+      await addDoc(collection(db, "chats", cid, "messages"), {
+        sender: currentUser.username,
+        text,
+        createdAt: serverTimestamp()
+      });
+    };
+
+    // Oturumu hatırla
+    const saved = localStorage.getItem("nexus_user");
+    if (saved) {
+      const snap = await getDoc(doc(db, "users", saved));
+      if (snap.exists()) openApp(snap.data());
+    }
+  </script>
+</body>
+</html>
