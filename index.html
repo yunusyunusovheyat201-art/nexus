@@ -17,12 +17,16 @@
       --ok: #34d399;
       --err: #fb7185;
       --badge: #ef4444;
+      --msg-pad: 11px 14px;
     }
     body.theme-oled {
       --bg: #000000;
       --glass: rgba(10, 10, 12, 0.74);
       --glass-strong: rgba(16, 16, 20, 0.94);
       --glass-border: rgba(255, 255, 255, 0.11);
+    }
+    body.compact-ui {
+      --msg-pad: 8px 12px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -36,10 +40,7 @@
       position: relative;
     }
 
-    /* Hareketli Liquid Glass arka plan */
-    .ambient {
-      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
-    }
+    .ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
     .orb {
       position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.3;
       animation: drift 14s ease-in-out infinite alternate;
@@ -63,16 +64,13 @@
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 20px 50px rgba(0,0,0,0.58);
     }
 
-    /* Üst sabit uygulama başlığı */
     .app-header {
       position: relative; z-index: 2;
       height: 58px; padding: 0 18px;
       display: flex; align-items: center; justify-content: space-between;
       border-bottom: 1px solid var(--glass-border);
     }
-    .brand {
-      display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.2px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; letter-spacing: -0.2px; }
     .brand-dot {
       width: 10px; height: 10px; border-radius: 50%; background: var(--ok);
       box-shadow: 0 0 12px var(--ok);
@@ -83,8 +81,9 @@
       50% { transform: scale(1.35); opacity: 0.65; }
     }
     .header-pill {
-      font-size: 11px; color: var(--muted); padding: 5px 10px; border-radius: 999px;
-      background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border);
+      font-size: 12px; color: var(--text); padding: 5px 11px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border);
+      max-width: 170px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
     .page-stage {
@@ -98,9 +97,7 @@
       to { opacity: 1; transform: none; }
     }
 
-    .welcome-wrap {
-      height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px;
-    }
+    .welcome-wrap { height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .welcome-card, .auth-card {
       width: 100%; max-width: 410px; border-radius: 28px; padding: 30px 24px;
       animation: cardPop 0.34s cubic-bezier(0.22, 1, 0.36, 1);
@@ -157,16 +154,14 @@
       display: flex; align-items: center; gap: 10px; margin: 14px 0;
       color: var(--muted); font-size: 12px;
     }
-    .divider::before, .divider::after {
-      content: ""; flex: 1; height: 1px; background: var(--glass-border);
-    }
+    .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--glass-border); }
     .err { color: var(--err); font-size: 13px; min-height: 18px; margin-bottom: 8px; }
     .ok { color: var(--ok); font-size: 13px; min-height: 18px; margin-bottom: 8px; }
 
     .shell { height: 100%; display: flex; flex-direction: column; }
     .workspace { flex: 1; display: flex; min-height: 0; overflow: hidden; }
     .pane {
-      width: 340px; display: flex; flex-direction: column; padding: 14px; gap: 12px;
+      width: 350px; display: flex; flex-direction: column; padding: 14px; gap: 12px;
       border-right: 1px solid var(--glass-border); overflow-y: auto;
     }
     .pane-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 2px; }
@@ -210,7 +205,7 @@
       flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px;
     }
     .msg {
-      max-width: min(76%, 540px); padding: 11px 14px; border-radius: 20px;
+      max-width: min(76%, 540px); padding: var(--msg-pad); border-radius: 20px;
       font-size: 14px; line-height: 1.45; word-wrap: break-word;
       animation: pop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -226,12 +221,20 @@
     .composer input { margin: 0; flex: 1; }
     .composer button { width: auto; padding: 0 18px; }
 
-    .settings-box { display: flex; flex-direction: column; gap: 14px; }
+    .settings-box { display: flex; flex-direction: column; gap: 12px; }
     .card-box {
-      padding: 16px; border-radius: 20px;
+      padding: 15px; border-radius: 20px;
       background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border);
     }
+    .card-title { font-size: 13px; font-weight: 700; margin-bottom: 10px; color: var(--text); }
     .card-box label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 0; font-size: 13px;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 20px; height: 20px; margin: 0; accent-color: var(--ok); cursor: pointer;
+    }
 
     .bottom-nav {
       height: 70px; padding: 8px 14px; display: flex; gap: 8px;
@@ -259,13 +262,12 @@
     <div class="orb c"></div>
   </div>
 
-  <!-- SABİT ÜST BAŞLIK -->
   <header class="app-header glass">
     <div class="brand">
       <span class="brand-dot"></span>
       <span>NivaNexus Chat</span>
     </div>
-    <span id="statusPill" class="header-pill">Google Giriş</span>
+    <span id="statusPill" class="header-pill">@kullanici</span>
   </header>
 
   <div class="page-stage">
@@ -274,13 +276,25 @@
       <div class="welcome-card glass">
         <div class="logo-mark">NN</div>
         <h1>NivaNexus Chat</h1>
-        <p>Akıcı Liquid Glass arayüz, anlık mesajlaşma ve Google hesabıyla güvenli giriş.</p>
+        <p>E-postalar tamamen gizli. Sadece kullanıcı adınla görün ve anında sohbet et.</p>
         <div class="stack">
           <button id="googleWelcomeBtn">Google ile Devam Et</button>
-          <button id="goLoginBtn" class="glass-btn">E-posta ile Giriş Yap</button>
-          <button id="goRegisterBtn" class="glass-btn">E-posta ile Kayıt Ol</button>
+          <button id="goLoginBtn" class="glass-btn">Giriş Yap</button>
+          <button id="goRegisterBtn" class="glass-btn">Kayıt Ol</button>
         </div>
         <div id="welcomeErr" class="err" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <!-- KULLANICI ADI BELİRLEME EKRANI -->
+    <section id="usernameScreen" class="welcome-wrap hidden">
+      <div class="auth-card glass">
+        <h2>Kullanıcı Adını Seç</h2>
+        <p class="sub">E-postan kimseye görünmez. Arkadaşların seni bu kullanıcı adıyla bulur.</p>
+        <input id="setupUsername" type="text" maxlength="20" placeholder="örnek: yunus_master" autocomplete="off" />
+        <input id="setupDisplayName" type="text" maxlength="32" placeholder="Görünen ad (isteğe bağlı)" />
+        <div id="setupErr" class="err"></div>
+        <button id="saveUsernameBtn">Kullanıcı Adını Kaydet</button>
       </div>
     </section>
 
@@ -295,7 +309,7 @@
         <input id="loginPass" type="password" placeholder="Şifre" autocomplete="current-password" />
         <div id="loginErr" class="err"></div>
         <div class="stack">
-          <button id="doLoginBtn">E-posta ile Giriş Yap</button>
+          <button id="doLoginBtn">Giriş Yap</button>
           <button id="backFromLoginBtn" class="glass-btn">Geri</button>
         </div>
       </div>
@@ -305,10 +319,10 @@
     <section id="registerScreen" class="welcome-wrap hidden">
       <div class="auth-card glass">
         <h2>Kayıt Ol</h2>
-        <p class="sub">Hızlıca Google ile katıl veya e-posta ile hesap oluştur.</p>
+        <p class="sub">Google ile hızlıca başla veya e-posta ile hesap aç.</p>
         <button id="googleRegisterBtn" style="margin-bottom:10px;">Google ile Devam Et</button>
         <div class="divider">veya</div>
-        <input id="regName" type="text" placeholder="Ad / Görünen isim" />
+        <input id="regUsername" type="text" maxlength="20" placeholder="Kullanıcı adı (örnek: master_0020)" />
         <input id="regEmail" type="email" placeholder="E-posta adresi" autocomplete="email" />
         <input id="regPass" type="password" placeholder="Şifre (en az 6 karakter)" autocomplete="new-password" />
         <div id="regErr" class="err"></div>
@@ -334,7 +348,7 @@
             <h3>Arkadaşlar</h3>
           </div>
           <div style="display:flex;gap:8px;">
-            <input id="reqEmailInput" type="email" placeholder="Arkadaş e-postası" style="margin:0;flex:1;" />
+            <input id="reqUsernameInput" type="text" placeholder="@kullaniciadi ile istek at" style="margin:0;flex:1;" />
             <button id="sendReqBtn" style="width:auto;padding:0 16px;">İstek</button>
           </div>
           <div id="reqMsg" class="ok" style="margin:0;"></div>
@@ -350,15 +364,18 @@
           </div>
           <div class="settings-box">
             <div class="card-box">
+              <div class="card-title">Profil</div>
               <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
                 <div id="setAvatar" class="avatar" style="width:56px;height:56px;">N</div>
                 <div class="meta">
-                  <div id="setEmail" class="sub">-</div>
+                  <div id="setHandlePreview" class="name">@kullanici</div>
                   <input id="photoInput" type="file" accept="image/*" style="margin:6px 0 0;padding:8px;" />
                 </div>
               </div>
+              <label>Kullanıcı Adı</label>
+              <input id="setUsername" type="text" maxlength="20" placeholder="kullaniciadi" />
               <label>Görünen İsim</label>
-              <input id="setName" type="text" placeholder="Adın" />
+              <input id="setName" type="text" maxlength="32" placeholder="Adın" />
               <label>Hakkında</label>
               <textarea id="setBio" rows="2" placeholder="Kısa bir not yaz..."></textarea>
               <button id="saveProfileBtn">Profili Kaydet</button>
@@ -366,14 +383,43 @@
             </div>
 
             <div class="card-box">
+              <div class="card-title">Gizlilik</div>
+              <div class="toggle-row">
+                <span>Kullanıcı adıyla aramalarda görün</span>
+                <input id="privDiscoverable" type="checkbox" checked />
+              </div>
+              <div class="toggle-row">
+                <span>Okundu bilgisini gönder</span>
+                <input id="privReadReceipts" type="checkbox" checked />
+              </div>
+              <div class="sub" style="margin-top:6px;">E-posta adresin hiçbir profilde veya listede gösterilmez.</div>
+            </div>
+
+            <div class="card-box">
+              <div class="card-title">Görünüm</div>
               <label>Tema</label>
               <select id="themeSelect">
                 <option value="glass">Liquid Glass (Koyu)</option>
                 <option value="oled">Tam Siyah (OLED)</option>
               </select>
+              <div class="toggle-row">
+                <span>Kompakt mesaj aralığı</span>
+                <input id="compactToggle" type="checkbox" />
+              </div>
+              <div class="toggle-row">
+                <span>Hareketli arka plan küreleri</span>
+                <input id="motionToggle" type="checkbox" checked />
+              </div>
             </div>
 
-            <button id="logoutBtn" class="glass-btn">Çıkış Yap</button>
+            <div class="card-box">
+              <div class="card-title">Hesap ve Güvenlik</div>
+              <div id="accountStatusText" class="sub" style="margin-bottom:10px;">Doğrulanmış oturum</div>
+              <div class="stack">
+                <button id="clearLocalCacheBtn" class="glass-btn">Yerel Önbelleği Temizle</button>
+                <button id="logoutBtn" class="glass-btn">Çıkış Yap</button>
+              </div>
+            </div>
           </div>
         </aside>
 
@@ -418,8 +464,8 @@
       signOut, onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import {
-      getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion, arrayRemove,
-      collection, addDoc, query, orderBy, onSnapshot, serverTimestamp
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      arrayUnion, arrayRemove, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -438,8 +484,16 @@
     const googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({ prompt: "select_account" });
 
+    const cleanHandle = (raw) =>
+      String(raw || "").trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g, "");
+    const isValidHandle = (h) => /^[a-z0-9_]{3,20}$/.test(h);
+    const chatId = (a, b) => [a, b].sort().join("__");
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+
     const showOnly = (id) => {
-      ["welcomeScreen", "loginScreen", "registerScreen", "appScreen"].forEach(s =>
+      ["welcomeScreen", "usernameScreen", "loginScreen", "registerScreen", "appScreen"].forEach(s =>
         document.getElementById(s).classList.toggle("hidden", s !== id)
       );
       const stage = document.querySelector(".page-stage");
@@ -448,30 +502,30 @@
       stage.style.animation = "viewIn 0.28s cubic-bezier(0.22, 1, 0.36, 1)";
     };
 
-    const normEmail = (e) => (e || "").trim().toLowerCase();
-    const docKey = (e) => normEmail(e).replace(/[^a-z0-9]/g, "_");
-    const chatId = (a, b) => [docKey(a), docKey(b)].sort().join("__");
-    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    }[c]));
-
     let me = null;
-    let activePeer = null;
+    let activePeerUid = null;
     let unsubMsgs = null;
     let unsubProfile = null;
     let unreadUnsubs = [];
     const peerCache = {};
     const unreadMap = {};
+    let pendingUsername = "";
 
-    function applyTheme() {
-      const theme = localStorage.getItem("nivanexus_theme") || "glass";
+    function applyPrefs() {
+      const theme = localStorage.getItem("nn_theme") || "glass";
+      const compact = localStorage.getItem("nn_compact") === "1";
+      const motion = localStorage.getItem("nn_motion") !== "0";
       document.body.classList.toggle("theme-oled", theme === "oled");
+      document.body.classList.toggle("compact-ui", compact);
+      document.querySelector(".ambient").style.display = motion ? "" : "none";
       document.getElementById("themeSelect").value = theme;
+      document.getElementById("compactToggle").checked = compact;
+      document.getElementById("motionToggle").checked = motion;
     }
 
     function avatarHtml(profile, fallback) {
       if (profile?.photo) return `<img src="${esc(profile.photo)}" alt="" />`;
-      return esc((profile?.name || fallback || "N").slice(0, 1).toUpperCase());
+      return esc((profile?.name || profile?.username || fallback || "N").slice(0, 1).toUpperCase());
     }
 
     function updateBadges() {
@@ -486,25 +540,46 @@
       rb.classList.toggle("hidden", reqCount <= 0);
     }
 
-    async function ensureUserDoc(user, customName = "") {
-      if (!user?.email) return;
-      const email = normEmail(user.email);
-      const ref = doc(db, "users", docKey(email));
+    async function ensureBaseUserDoc(user, preferredHandle = "") {
+      if (!user?.uid) return;
+      const ref = doc(db, "users", user.uid);
       const snap = await getDoc(ref);
       if (!snap.exists()) {
+        const handle = isValidHandle(preferredHandle) ? preferredHandle : "";
         await setDoc(ref, {
-          email,
-          name: customName || user.displayName || email.split("@")[0],
+          uid: user.uid,
+          username: handle,
+          name: user.displayName || "Kullanıcı",
           bio: "",
           photo: user.photoURL || "",
-          provider: user.providerData?.[0]?.providerId || "google",
-          verified: true,
+          discoverable: true,
+          readReceipts: true,
           friends: [],
           requests: []
         });
-      } else if (user.photoURL && !snap.data()?.photo) {
-        await updateDoc(ref, { photo: user.photoURL, verified: true });
       }
+    }
+
+    async function claimUsername(uid, newHandle, oldHandle = "") {
+      const handle = cleanHandle(newHandle);
+      if (!isValidHandle(handle)) {
+        throw new Error("Kullanıcı adı 3-20 karakter olmalı (sadece harf, rakam, _).");
+      }
+      const uRef = doc(db, "usernames", handle);
+      const uSnap = await getDoc(uRef);
+      if (uSnap.exists() && uSnap.data()?.uid !== uid) {
+        throw new Error("Bu kullanıcı adı zaten alınmış.");
+      }
+      await setDoc(uRef, { uid });
+      if (oldHandle && oldHandle !== handle) {
+        const oldRef = doc(db, "usernames", oldHandle);
+        const oldSnap = await getDoc(oldRef);
+        if (oldSnap.exists() && oldSnap.data()?.uid === uid) {
+          await deleteDoc(oldRef).catch(() => {});
+        }
+      }
+      await updateDoc(doc(db, "users", uid), { username: handle });
+      return handle;
     }
 
     async function signInWithGoogle(errTargetId) {
@@ -512,7 +587,7 @@
       errEl.textContent = "";
       try {
         const res = await signInWithPopup(auth, googleProvider);
-        await ensureUserDoc(res.user);
+        await ensureBaseUserDoc(res.user);
       } catch (e) {
         if (e?.code === "auth/popup-blocked" || e?.code === "auth/operation-not-supported-in-this-environment") {
           await signInWithRedirect(auth, googleProvider);
@@ -523,13 +598,8 @@
     }
 
     getRedirectResult(auth)
-      .then(async (res) => {
-        if (res?.user) await ensureUserDoc(res.user);
-      })
-      .catch((e) => {
-        const el = document.getElementById("welcomeErr");
-        if (el && e?.message) el.textContent = e.message;
-      });
+      .then(async (res) => { if (res?.user) await ensureBaseUserDoc(res.user); })
+      .catch((e) => { const el = document.getElementById("welcomeErr"); if (el && e?.message) el.textContent = e.message; });
 
     document.getElementById("googleWelcomeBtn").onclick = () => signInWithGoogle("welcomeErr");
     document.getElementById("googleLoginBtn").onclick = () => signInWithGoogle("loginErr");
@@ -544,17 +614,28 @@
       const btn = document.getElementById("doRegisterBtn");
       const err = document.getElementById("regErr");
       err.textContent = "";
-      const name = document.getElementById("regName").value.trim() || "Kullanıcı";
-      const email = normEmail(document.getElementById("regEmail").value);
+      const handle = cleanHandle(document.getElementById("regUsername").value);
+      const email = (document.getElementById("regEmail").value || "").trim().toLowerCase();
       const pass = document.getElementById("regPass").value;
-      if (!email.includes("@") || pass.length < 6) {
-        err.textContent = "Geçerli bir e-posta ve en az 6 karakter şifre gir.";
+      if (!isValidHandle(handle)) {
+        err.textContent = "Kullanıcı adı 3-20 karakter olmalı (harf, rakam, _).";
         return;
       }
+      if (!email.includes("@") || pass.length < 6) {
+        err.textContent = "Geçerli e-posta ve en az 6 karakter şifre gir.";
+        return;
+      }
+      const checkSnap = await getDoc(doc(db, "usernames", handle));
+      if (checkSnap.exists()) {
+        err.textContent = "Bu kullanıcı adı alınmış.";
+        return;
+      }
+      pendingUsername = handle;
       btn.disabled = true;
       try {
         const cred = await createUserWithEmailAndPassword(auth, email, pass);
-        await ensureUserDoc(cred.user, name);
+        await ensureBaseUserDoc(cred.user, handle);
+        await claimUsername(cred.user.uid, handle);
       } catch (e) {
         err.textContent = e?.message || "Kayıt sırasında hata oluştu.";
       } finally {
@@ -568,11 +649,28 @@
       try {
         await signInWithEmailAndPassword(
           auth,
-          normEmail(document.getElementById("loginEmail").value),
+          (document.getElementById("loginEmail").value || "").trim().toLowerCase(),
           document.getElementById("loginPass").value
         );
       } catch (e) {
         err.textContent = e?.message || "Giriş başarısız.";
+      }
+    };
+
+    document.getElementById("saveUsernameBtn").onclick = async () => {
+      const err = document.getElementById("setupErr");
+      err.textContent = "";
+      if (!auth.currentUser) return;
+      try {
+        const handle = await claimUsername(auth.currentUser.uid, document.getElementById("setupUsername").value);
+        const displayName = document.getElementById("setupDisplayName").value.trim();
+        if (displayName) {
+          await updateDoc(doc(db, "users", auth.currentUser.uid), { name: displayName });
+        }
+        document.getElementById("statusPill").textContent = `@${handle}`;
+        showOnly("appScreen");
+      } catch (e) {
+        err.textContent = e?.message || "Kullanıcı adı kaydedilemedi.";
       }
     };
 
@@ -594,31 +692,37 @@
     document.getElementById("sendReqBtn").onclick = async () => {
       const msg = document.getElementById("reqMsg");
       msg.textContent = "";
-      const target = normEmail(document.getElementById("reqEmailInput").value);
-      if (!target || target === me.email) return;
-      const tRef = doc(db, "users", docKey(target));
+      const handle = cleanHandle(document.getElementById("reqUsernameInput").value);
+      if (!isValidHandle(handle)) { msg.textContent = "Geçerli @kullaniciadi gir."; return; }
+      if (handle === me.username) { msg.textContent = "Kendine istek atamazsın."; return; }
+
+      const mapSnap = await getDoc(doc(db, "usernames", handle));
+      if (!mapSnap.exists()) { msg.textContent = "Kullanıcı bulunamadı."; return; }
+      const targetUid = mapSnap.data().uid;
+      const tRef = doc(db, "users", targetUid);
       const tSnap = await getDoc(tRef);
-      if (!tSnap.exists()) { msg.textContent = "Kullanıcı bulunamadı."; return; }
-      await updateDoc(tRef, { requests: arrayUnion(me.email) });
-      document.getElementById("reqEmailInput").value = "";
-      msg.textContent = "Arkadaşlık isteği gönderildi.";
+      if (!tSnap.exists() || tSnap.data()?.discoverable === false) {
+        msg.textContent = "Bu kullanıcı istek almıyor.";
+        return;
+      }
+      await updateDoc(tRef, { requests: arrayUnion(me.uid) });
+      document.getElementById("reqUsernameInput").value = "";
+      msg.textContent = `@${handle} kullanıcısına istek gönderildi.`;
     };
 
-    async function acceptRequest(senderEmail) {
-      const myKey = docKey(me.email);
-      const sKey = docKey(senderEmail);
-      await updateDoc(doc(db, "users", myKey), {
-        requests: arrayRemove(senderEmail),
-        friends: arrayUnion(senderEmail)
+    async function acceptRequest(senderUid) {
+      await updateDoc(doc(db, "users", me.uid), {
+        requests: arrayRemove(senderUid),
+        friends: arrayUnion(senderUid)
       });
-      await updateDoc(doc(db, "users", sKey), { friends: arrayUnion(me.email) });
+      await updateDoc(doc(db, "users", senderUid), { friends: arrayUnion(me.uid) });
     }
 
     function watchUnread(friends) {
       unreadUnsubs.forEach(fn => fn());
       unreadUnsubs = [];
-      friends.forEach(f => {
-        const cid = chatId(me.email, f);
+      friends.forEach(fUid => {
+        const cid = chatId(me.uid, fUid);
         const lastSeenKey = `seen_${cid}`;
         const unsub = onSnapshot(query(collection(db, "chats", cid, "messages"), orderBy("createdAt", "desc")), (snap) => {
           const lastSeen = Number(localStorage.getItem(lastSeenKey) || 0);
@@ -626,9 +730,9 @@
           snap.forEach(d => {
             const m = d.data();
             const ts = m.createdAt?.toMillis ? m.createdAt.toMillis() : Date.now();
-            if (m.sender !== me.email && ts > lastSeen && activePeer !== f) count++;
+            if (m.senderUid !== me.uid && ts > lastSeen && activePeerUid !== fUid) count++;
           });
-          unreadMap[f] = count;
+          unreadMap[fUid] = count;
           updateBadges();
           renderLists();
         });
@@ -636,69 +740,79 @@
       });
     }
 
+    async function loadPeer(uid) {
+      if (!peerCache[uid]) {
+        const s = await getDoc(doc(db, "users", uid));
+        if (s.exists()) peerCache[uid] = s.data();
+      }
+      return peerCache[uid] || { uid, username: "kullanici", name: "Kullanıcı" };
+    }
+
     async function renderLists() {
       const friends = me?.friends || [];
-      for (const f of friends) {
-        if (!peerCache[f]) {
-          const s = await getDoc(doc(db, "users", docKey(f)));
-          if (s.exists()) peerCache[f] = s.data();
-        }
-      }
+      for (const fUid of friends) await loadPeer(fUid);
 
       const chatList = document.getElementById("chatList");
       chatList.innerHTML = "";
       if (!friends.length) {
-        chatList.innerHTML = `<div class="sub" style="padding:8px 2px;">Henüz sohbet yok. Arkadaşlar sekmesinden istek gönder.</div>`;
+        chatList.innerHTML = `<div class="sub" style="padding:8px 2px;">Henüz sohbet yok. Arkadaşlar sekmesinden @kullaniciadi ile istek gönder.</div>`;
       }
-      friends.forEach(f => {
-        const p = peerCache[f] || { email: f, name: f };
+      friends.forEach(fUid => {
+        const p = peerCache[fUid] || { username: "kullanici", name: "Kullanıcı" };
+        const handleText = p.username ? `@${p.username}` : "Kullanıcı";
         const div = document.createElement("div");
-        div.className = "row-card" + (activePeer === f ? " active" : "");
+        div.className = "row-card" + (activePeerUid === fUid ? " active" : "");
         div.innerHTML = `
-          <div class="avatar">${avatarHtml(p, f)}</div>
-          <div class="meta"><div class="name">${esc(p.name || f)}</div><div class="sub">${esc(f)}</div></div>
-          ${unreadMap[f] ? `<span class="badge">${unreadMap[f]}</span>` : ""}
+          <div class="avatar">${avatarHtml(p, handleText)}</div>
+          <div class="meta"><div class="name">${esc(p.name || handleText)}</div><div class="sub">${esc(handleText)}</div></div>
+          ${unreadMap[fUid] ? `<span class="badge">${unreadMap[fUid]}</span>` : ""}
         `;
-        div.onclick = () => openChat(f);
+        div.onclick = () => openChat(fUid);
         chatList.appendChild(div);
       });
 
       const fList = document.getElementById("friendsList");
       fList.innerHTML = "";
-      friends.forEach(f => {
-        const p = peerCache[f] || { email: f, name: f };
+      friends.forEach(fUid => {
+        const p = peerCache[fUid] || { username: "kullanici", name: "Kullanıcı" };
+        const handleText = p.username ? `@${p.username}` : "Kullanıcı";
         const div = document.createElement("div");
         div.className = "row-card";
-        div.innerHTML = `<div class="avatar">${avatarHtml(p, f)}</div><div class="meta"><div class="name">${esc(p.name || f)}</div><div class="sub">${esc(f)}</div></div>`;
-        div.onclick = () => { setTab("chats"); openChat(f); };
+        div.innerHTML = `<div class="avatar">${avatarHtml(p, handleText)}</div><div class="meta"><div class="name">${esc(p.name || handleText)}</div><div class="sub">${esc(handleText)}</div></div>`;
+        div.onclick = () => { setTab("chats"); openChat(fUid); };
         fList.appendChild(div);
       });
 
       const inc = document.getElementById("incomingList");
       inc.innerHTML = "";
-      (me?.requests || []).forEach(reqEmail => {
+      for (const reqUid of (me?.requests || [])) {
+        const p = await loadPeer(reqUid);
+        const handleText = p.username ? `@${p.username}` : "Kullanıcı";
         const div = document.createElement("div");
         div.className = "row-card";
         div.innerHTML = `
-          <div class="meta"><div class="name">${esc(reqEmail)}</div></div>
+          <div class="meta"><div class="name">${esc(handleText)}</div></div>
           <div class="req-actions"><button class="mini-btn">Kabul</button></div>
         `;
-        div.querySelector("button").onclick = () => acceptRequest(reqEmail);
+        div.querySelector("button").onclick = () => acceptRequest(reqUid);
         inc.appendChild(div);
-      });
+      }
     }
 
-    function openChat(peerEmail) {
-      activePeer = peerEmail;
-      unreadMap[peerEmail] = 0;
-      const cid = chatId(me.email, peerEmail);
-      localStorage.setItem(`seen_${cid}`, String(Date.now()));
+    function openChat(peerUid) {
+      activePeerUid = peerUid;
+      unreadMap[peerUid] = 0;
+      const cid = chatId(me.uid, peerUid);
+      if (me?.readReceipts !== false) {
+        localStorage.setItem(`seen_${cid}`, String(Date.now()));
+      }
       updateBadges();
 
-      const p = peerCache[peerEmail] || { email: peerEmail, name: peerEmail };
-      document.getElementById("chatTitle").textContent = p.name || peerEmail;
-      document.getElementById("chatSub").textContent = peerEmail;
-      document.getElementById("chatAvatar").innerHTML = avatarHtml(p, peerEmail);
+      const p = peerCache[peerUid] || { username: "kullanici", name: "Kullanıcı" };
+      const handleText = p.username ? `@${p.username}` : "Kullanıcı";
+      document.getElementById("chatTitle").textContent = p.name || handleText;
+      document.getElementById("chatSub").textContent = handleText;
+      document.getElementById("chatAvatar").innerHTML = avatarHtml(p, handleText);
       document.getElementById("workspace").classList.add("chat-open");
 
       if (unsubMsgs) unsubMsgs();
@@ -708,25 +822,27 @@
         snap.forEach(d => {
           const m = d.data();
           const el = document.createElement("div");
-          el.className = "msg " + (m.sender === me.email ? "me" : "them");
+          el.className = "msg " + (m.senderUid === me.uid ? "me" : "them");
           el.textContent = m.text;
           box.appendChild(el);
         });
         box.scrollTop = box.scrollHeight;
-        localStorage.setItem(`seen_${cid}`, String(Date.now()));
+        if (me?.readReceipts !== false) {
+          localStorage.setItem(`seen_${cid}`, String(Date.now()));
+        }
       });
       renderLists();
     }
 
     document.getElementById("msgForm").onsubmit = async (e) => {
       e.preventDefault();
-      if (!activePeer) return;
+      if (!activePeerUid) return;
       const inp = document.getElementById("msgInput");
       const text = inp.value.trim();
       if (!text) return;
       inp.value = "";
-      await addDoc(collection(db, "chats", chatId(me.email, activePeer), "messages"), {
-        sender: me.email, text, createdAt: serverTimestamp()
+      await addDoc(collection(db, "chats", chatId(me.uid, activePeerUid), "messages"), {
+        senderUid: me.uid, text, createdAt: serverTimestamp()
       });
     };
 
@@ -750,16 +866,36 @@
     };
 
     document.getElementById("saveProfileBtn").onclick = async () => {
-      const name = document.getElementById("setName").value.trim() || me.name;
-      const bio = document.getElementById("setBio").value.trim();
-      const photo = pendingPhoto || me.photo || "";
-      await updateDoc(doc(db, "users", docKey(me.email)), { name, bio, photo });
-      document.getElementById("saveOk").textContent = "Profil kaydedildi.";
+      const okEl = document.getElementById("saveOk");
+      okEl.textContent = "";
+      try {
+        const handle = await claimUsername(me.uid, document.getElementById("setUsername").value, me.username);
+        const name = document.getElementById("setName").value.trim() || `@${handle}`;
+        const bio = document.getElementById("setBio").value.trim();
+        const photo = pendingPhoto || me.photo || "";
+        await updateDoc(doc(db, "users", me.uid), { name, bio, photo });
+        okEl.textContent = "Profil kaydedildi.";
+      } catch (e) {
+        okEl.style.color = "var(--err)";
+        okEl.textContent = e?.message || "Kaydedilemedi.";
+        setTimeout(() => { okEl.style.color = "var(--ok)"; }, 3000);
+      }
     };
 
-    document.getElementById("themeSelect").onchange = (e) => {
-      localStorage.setItem("nivanexus_theme", e.target.value);
-      applyTheme();
+    document.getElementById("privDiscoverable").onchange = async (e) => {
+      if (me?.uid) await updateDoc(doc(db, "users", me.uid), { discoverable: e.target.checked });
+    };
+    document.getElementById("privReadReceipts").onchange = async (e) => {
+      if (me?.uid) await updateDoc(doc(db, "users", me.uid), { readReceipts: e.target.checked });
+    };
+
+    document.getElementById("themeSelect").onchange = (e) => { localStorage.setItem("nn_theme", e.target.value); applyPrefs(); };
+    document.getElementById("compactToggle").onchange = (e) => { localStorage.setItem("nn_compact", e.target.checked ? "1" : "0"); applyPrefs(); };
+    document.getElementById("motionToggle").onchange = (e) => { localStorage.setItem("nn_motion", e.target.checked ? "1" : "0"); applyPrefs(); };
+
+    document.getElementById("clearLocalCacheBtn").onclick = () => {
+      Object.keys(localStorage).filter(k => k.startsWith("seen_")).forEach(k => localStorage.removeItem(k));
+      document.getElementById("accountStatusText").textContent = "Yerel önbellek temizlendi.";
     };
 
     const doLogout = async () => {
@@ -771,26 +907,36 @@
     };
     document.getElementById("logoutBtn").onclick = doLogout;
 
-    applyTheme();
+    applyPrefs();
 
     onAuthStateChanged(auth, async (user) => {
       if (unsubProfile) { unsubProfile(); unsubProfile = null; }
       if (!user) {
-        document.getElementById("statusPill").textContent = "Google Giriş";
+        document.getElementById("statusPill").textContent = "NivaNexus Chat";
         showOnly("welcomeScreen");
         return;
       }
-      await ensureUserDoc(user);
-      const key = docKey(user.email);
-      unsubProfile = onSnapshot(doc(db, "users", key), (snap) => {
+      await ensureBaseUserDoc(user, pendingUsername);
+      pendingUsername = "";
+
+      unsubProfile = onSnapshot(doc(db, "users", user.uid), (snap) => {
         if (!snap.exists()) return;
-        me = snap.data();
-        document.getElementById("statusPill").textContent = me.name || "Çevrimiçi";
+        me = { ...snap.data(), uid: user.uid };
+        if (!isValidHandle(me.username)) {
+          document.getElementById("statusPill").textContent = "Kullanıcı adı seç";
+          document.getElementById("setupDisplayName").value = me.name || "";
+          showOnly("usernameScreen");
+          return;
+        }
+        document.getElementById("statusPill").textContent = `@${me.username}`;
         updateBadges();
-        document.getElementById("setEmail").textContent = me.email;
+        document.getElementById("setHandlePreview").textContent = `@${me.username}`;
+        document.getElementById("setUsername").value = me.username;
         document.getElementById("setName").value = me.name || "";
         document.getElementById("setBio").value = me.bio || "";
-        document.getElementById("setAvatar").innerHTML = avatarHtml(me, me.email);
+        document.getElementById("setAvatar").innerHTML = avatarHtml(me, me.username);
+        document.getElementById("privDiscoverable").checked = me.discoverable !== false;
+        document.getElementById("privReadReceipts").checked = me.readReceipts !== false;
         showOnly("appScreen");
         renderLists();
         watchUnread(me.friends || []);
